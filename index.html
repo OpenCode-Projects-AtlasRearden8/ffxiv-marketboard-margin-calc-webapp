@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Local-first FFXIV crafting margin calculator: craft-vs-buy cost, retainer tax, crystal costs, and profit per marketboard slot. Fan tool, no game assets."
+   >
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#14161c">
+    <title>FFXIV Marketboard Margin Calculator</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e7c27d'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='28' font-weight='700' text-anchor='middle' fill='%23231a08'%3EMB%3C/text%3E%3C/svg%3E"
+   >
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to calculator</a>
+
+    <noscript>
+      <p class="noscript">
+        This calculator needs JavaScript. All math runs locally in your browser;
+        nothing is uploaded.
+      </p>
+    </noscript>
+
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">MB</div>
+        <div>
+          <p class="eyebrow">Asdale Dynamics, LLC &middot; fan tool</p>
+          <h1>Marketboard Margin Calculator</h1>
+          <p class="tagline">
+            Craft it or buy it? Add your recipe, crystals, and market prices to
+            see profit, retainer tax, and profit per slot.
+          </p>
+        </div>
+      </div>
+      <p class="disclaimer-badge">
+        Unofficial &middot; not affiliated with Square Enix
+      </p>
+    </header>
+
+    <main id="main">
+      <section class="panel controls" aria-labelledby="controls-title">
+        <h2 id="controls-title" class="sr-only">Settings and data</h2>
+
+        <div class="field tax-field">
+          <label class="field-label" for="tax-input">Retainer tax rate</label>
+          <span class="input-with-suffix">
+            <input
+              id="tax-input"
+              type="number"
+              min="0"
+              max="100"
+              step="0.1"
+              inputmode="decimal"
+              value="5"
+              aria-describedby="tax-hint"
+           >
+            <span class="suffix" aria-hidden="true">%</span>
+          </span>
+          <span id="tax-hint" class="field-hint"
+            >Applied to each sale price. Default is 5%.</span
+          >
+        </div>
+
+        <div class="control-actions">
+          <button id="add-item-btn" class="btn btn-primary" type="button">
+            + Add item
+          </button>
+          <button id="import-btn" class="btn" type="button">Import JSON</button>
+          <button id="export-btn" class="btn" type="button">Export JSON</button>
+          <button id="clear-btn" class="btn btn-quiet" type="button">
+            Clear all
+          </button>
+          <input
+            id="file-input"
+            class="visually-hidden"
+            type="file"
+            accept=".json,application/json"
+            tabindex="-1"
+            aria-hidden="true"
+         >
+        </div>
+
+        <p id="save-status" class="save-status" role="status" aria-live="polite">
+          Data stays in this browser.
+        </p>
+      </section>
+
+      <section aria-labelledby="summary-title">
+        <div class="section-heading">
+          <h2 id="summary-title">Summary</h2>
+          <p id="item-count" class="section-note">0 items</p>
+        </div>
+        <div id="summary" class="summary-grid"></div>
+      </section>
+
+      <section aria-labelledby="items-title">
+        <div class="section-heading">
+          <h2 id="items-title">Items</h2>
+          <p class="section-note">
+            Prices are per unit. Craft cost = materials + crystals.
+          </p>
+        </div>
+        <div id="items" class="items"></div>
+      </section>
+
+      <details class="panel help">
+        <summary>How the math works</summary>
+        <div class="help-body">
+          <ul>
+            <li>
+              <strong>Crafts needed</strong> = quantity &divide; yield per craft,
+              rounded up. Leftover units are shown so you know what stays in
+              inventory.
+            </li>
+            <li>
+              <strong>Craft cost per unit</strong> = total craft cost &divide;
+              quantity to sell. Materials and crystals are costed per craft,
+              then multiplied by the number of crafts.
+            </li>
+            <li>
+              <strong>Retainer tax</strong> = sell price &times; tax rate. Net
+              sale is the sell price minus that tax.
+            </li>
+            <li>
+              <strong>Profit per unit</strong> = net sale &minus; craft cost per
+              unit. <strong>Margin</strong> = total profit &divide; total craft
+              cost.
+            </li>
+            <li>
+              <strong>Profit per slot</strong> = total profit &divide; market
+              slots used. A slot holds one listing; stack size tells the
+              calculator how many units go in each listing.
+            </li>
+            <li>
+              <strong>Craft vs. buy</strong> compares the profit from crafting
+              with the profit from buying the finished item at your buy price.
+              Leave buy price at 0 to hide the comparison.
+            </li>
+          </ul>
+          <p class="fine-print">
+            This is an estimate. In-game tax rounding, market volatility, and
+            travel costs can change the real result. Always double-check live
+            prices before committing gil.
+          </p>
+        </div>
+      </details>
+    </main>
+
+    <footer class="app-footer">
+      <p>
+        Fan-made tool for FFXIV crafters. FINAL FANTASY XIV is a trademark of
+        Square Enix. This project is not affiliated with, endorsed by, or
+        sponsored by Square Enix. No game assets are included.
+      </p>
+      <p>
+        Built by <strong>Asdale Dynamics, LLC</strong> &middot; MIT License
+        &middot; Local-first: your data never leaves this browser.
+      </p>
+    </footer>
+
+    <script src="calc.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

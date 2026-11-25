@@ -1,0 +1,19 @@
+{
+  "name": "ffxiv-marketboard-margin-calc",
+  "version": "1.0.0",
+  "description": "Static, local-first FFXIV crafting margin calculator for craft-vs-buy decisions, retainer tax, crystal costs, and profit per slot.",
+  "private": true,
+  "license": "MIT",
+  "author": "Asdale Dynamics, LLC",
+  "scripts": {
+    "test": "node --test",
+    "serve": "node serve.js"
+  },
+  "keywords": [
+    "ffxiv",
+    "crafting",
+    "marketboard",
+    "margin-calculator",
+    "local-first"
+  ]
+}
