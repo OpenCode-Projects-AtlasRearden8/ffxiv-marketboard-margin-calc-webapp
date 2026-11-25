@@ -5,8 +5,11 @@
   "private": true,
   "license": "MIT",
   "author": "Asdale Dynamics, LLC",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test tests/calc.test.js",
     "serve": "node serve.js"
   },
   "keywords": [

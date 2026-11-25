@@ -1,8 +1,12 @@
-node_modules/
 *.log
+*.pyc
 .DS_Store
-Thumbs.db
+.chrome-profile*/
 .env
 .env.*
 .serve.pid
-.chrome-profile*/
+.venv/
+Thumbs.db
+__pycache__/
+dist/*.tmp
+node_modules/

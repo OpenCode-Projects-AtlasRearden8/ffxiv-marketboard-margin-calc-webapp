@@ -717,6 +717,24 @@ h2 {
   padding-top: 0.6rem;
 }
 
+.leftover-note {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--amber);
+  background: rgba(242, 189, 99, 0.07);
+  border: 1px solid rgba(242, 189, 99, 0.18);
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+}
+
+.boot-error {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  color: var(--red);
+  background: rgba(255, 128, 128, 0.08);
+  border-bottom: 1px solid rgba(255, 128, 128, 0.3);
+}
+
 .item-notes {
   display: flex;
   flex-direction: column;

@@ -417,6 +417,7 @@ test('formatting helpers produce readable gil and percentages', () => {
   assert.equal(calc.formatPercent(null), '\u2014');
   assert.equal(calc.formatSigned(1500), '+1,500');
   assert.equal(calc.formatSigned(-1500), '-1,500');
+  assert.equal(calc.formatSigned(0), '0');
 });
 
 test('round and clamp utilities behave', () => {
@@ -460,4 +461,127 @@ test('100% tax leaves no net sale and no break-even price', () => {
   assert.equal(result.netSalePerUnit, 0);
   assert.equal(result.breakEvenSellPrice, null);
   assert.equal(result.bestAction, 'skip');
+});
+
+test('combined yield, stack, tax, and buy comparison stay consistent', () => {
+  const result = calc.computeItem(
+    baseItem({
+      quantity: 9,
+      yieldPerCraft: 4,
+      stackSize: 5,
+      sellPrice: 200,
+      buyPrice: 150,
+      materials: [{ qty: 1, unitPrice: 100 }],
+      crystals: [{ qty: 1, unitPrice: 25 }],
+    }),
+    { taxRate: 0.05 }
+  );
+
+  assert.equal(result.crafts, 3);
+  assert.equal(result.producedUnits, 12);
+  assert.equal(result.leftoverUnits, 3);
+  assert.equal(result.materialCostPerCraft, 100);
+  assert.equal(result.crystalCostPerCraft, 25);
+  assert.equal(result.craftCostPerCraft, 125);
+  assert.equal(result.totalCraftCost, 375);
+  approx(result.costPerUnit, 375 / 9);
+  assert.equal(result.taxPerUnit, 10);
+  assert.equal(result.netSalePerUnit, 190);
+  assert.equal(result.totalRevenue, 1710);
+  assert.equal(result.totalProfit, 1335);
+  approx(result.marginPercent, (1335 / 375) * 100);
+  assert.equal(result.slotsUsed, 2);
+  approx(result.profitPerSlot, 667.5);
+  assert.equal(result.buyCostTotal, 1350);
+  assert.equal(result.buyProfit, 360);
+  assert.equal(result.craftVsBuyDelta, 975);
+  assert.equal(result.bestAction, 'craft');
+});
+
+test('craft-vs-buy delta goes negative when buying is cheaper', () => {
+  const result = calc.computeItem(
+    baseItem({
+      quantity: 1,
+      yieldPerCraft: 1,
+      sellPrice: 1000,
+      buyPrice: 100,
+      materials: [{ qty: 1, unitPrice: 500 }],
+      crystals: [],
+    }),
+    { taxRate: 0 }
+  );
+
+  assert.equal(result.craftVsBuyDelta, -400);
+  assert.equal(result.buyProfit, 900);
+  assert.equal(result.bestAction, 'buy');
+});
+
+test('sanitizeState caps material and crystal line counts', () => {
+  const lines = [];
+  for (let i = 0; i < calc.MAX_LINES + 5; i += 1) {
+    lines.push({ name: 'Line ' + i, qty: 1, unitPrice: 1 });
+  }
+  const state = calc.sanitizeState({
+    items: [{ name: 'Capped', materials: lines, crystals: lines.slice() }],
+  });
+  assert.equal(state.items[0].materials.length, calc.MAX_LINES);
+  assert.equal(state.items[0].crystals.length, calc.MAX_LINES);
+});
+
+test('sanitizeState survives non-object items and bad line arrays', () => {
+  const state = calc.sanitizeState({
+    items: [
+      null,
+      42,
+      'not an item',
+      {
+        name: 'Ok',
+        materials: 'nope',
+        crystals: {},
+        quantity: 'bad',
+      },
+    ],
+  });
+
+  assert.equal(state.items.length, 4);
+  assert.equal(state.items[0].name, 'Untitled item');
+  assert.equal(state.items[3].name, 'Ok');
+  assert.deepEqual(state.items[3].materials, []);
+  assert.deepEqual(state.items[3].crystals, []);
+  assert.equal(state.items[3].quantity, 0);
+});
+
+test('computeTotals counts buy and skip actions', () => {
+  const buy = calc.computeItem(
+    baseItem({
+      sellPrice: 1000,
+      buyPrice: 100,
+      quantity: 1,
+      materials: [{ qty: 1, unitPrice: 500 }],
+      crystals: [],
+    }),
+    { taxRate: 0 }
+  );
+  const skip = calc.computeItem(
+    baseItem({
+      sellPrice: 10,
+      buyPrice: 100,
+      quantity: 1,
+      materials: [{ qty: 1, unitPrice: 500 }],
+      crystals: [],
+    }),
+    { taxRate: 0 }
+  );
+  const totals = calc.computeTotals([buy, skip]);
+  assert.equal(totals.craftActions, 0);
+  assert.equal(totals.buyActions, 1);
+  assert.equal(totals.skipActions, 1);
+  assert.equal(totals.profitableItems, 1);
+});
+
+test('parseImportedJson accepts whole-number tax percentages', () => {
+  const parsed = calc.parseImportedJson(
+    '{"settings":{"taxRate":5},"items":[]}'
+  );
+  assert.equal(parsed.settings.taxRate, 0.05);
 });

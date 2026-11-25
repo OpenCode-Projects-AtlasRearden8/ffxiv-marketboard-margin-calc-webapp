@@ -6,14 +6,14 @@
     <meta
       name="description"
       content="Local-first FFXIV crafting margin calculator: craft-vs-buy cost, retainer tax, crystal costs, and profit per marketboard slot. Fan tool, no game assets."
-   >
+    >
     <meta name="color-scheme" content="dark">
     <meta name="theme-color" content="#14161c">
     <title>FFXIV Marketboard Margin Calculator</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e7c27d'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='28' font-weight='700' text-anchor='middle' fill='%23231a08'%3EMB%3C/text%3E%3C/svg%3E"
-   >
+    >
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
@@ -59,12 +59,13 @@
               inputmode="decimal"
               value="5"
               aria-describedby="tax-hint"
-           >
+            >
             <span class="suffix" aria-hidden="true">%</span>
           </span>
-          <span id="tax-hint" class="field-hint"
-            >Applied to each sale price. Default is 5%.</span
-          >
+          <span id="tax-hint" class="field-hint">
+            Applied to each sale price (often called market tax). Default is
+            5%; set it to 0 for direct trades.
+          </span>
         </div>
 
         <div class="control-actions">
@@ -83,7 +84,7 @@
             accept=".json,application/json"
             tabindex="-1"
             aria-hidden="true"
-         >
+            >
         </div>
 
         <p id="save-status" class="save-status" role="status" aria-live="polite">
@@ -103,7 +104,7 @@
         <div class="section-heading">
           <h2 id="items-title">Items</h2>
           <p class="section-note">
-            Prices are per unit. Craft cost = materials + crystals.
+            Prices are per unit. Stack / slot = units per marketboard listing.
           </p>
         </div>
         <div id="items" class="items"></div>
@@ -124,8 +125,13 @@
               then multiplied by the number of crafts.
             </li>
             <li>
-              <strong>Retainer tax</strong> = sell price &times; tax rate. Net
-              sale is the sell price minus that tax.
+              <strong>Per-craft line totals</strong> are quantity &times; unit
+              price for one craft. The batch cost multiplies those lines by the
+              number of crafts needed.
+            </li>
+            <li>
+              <strong>Retainer tax</strong> (often called market tax) = sell
+              price &times; tax rate. Net sale is the sell price minus that tax.
             </li>
             <li>
               <strong>Profit per unit</strong> = net sale &minus; craft cost per
@@ -144,9 +150,11 @@
             </li>
           </ul>
           <p class="fine-print">
-            This is an estimate. In-game tax rounding, market volatility, and
-            travel costs can change the real result. Always double-check live
-            prices before committing gil.
+            Leftover units are paid for but not counted as sold, so the profit
+            figure is conservative. HQ and NQ prices are not modeled separately;
+            use duplicate item rows if you want to compare them. In-game tax
+            rounding, market volatility, and travel costs can change the real
+            result. Always double-check live prices before spending gil.
           </p>
         </div>
       </details>

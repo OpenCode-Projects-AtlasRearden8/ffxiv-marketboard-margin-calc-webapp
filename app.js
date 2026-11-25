@@ -13,7 +13,7 @@
   if (!calc) {
     document.body.insertAdjacentHTML(
       'afterbegin',
-      '<p style="padding:1rem;color:#ff8080">Calculation module failed to load. Please refresh the page.</p>'
+      '<p class="boot-error">Calculation module failed to load. Please refresh the page.</p>'
     );
     return;
   }
@@ -129,7 +129,6 @@
     if (!storageAvailable) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      setStatus('Saved locally.', 'good');
     } catch (error) {
       storageAvailable = false;
       setStatus(
@@ -476,7 +475,7 @@
 
     var table = make('div', 'line-table');
     var labels = make('div', 'line-labels');
-    ['Name', 'Qty', 'Unit price', 'Total', ''].forEach(function (label) {
+    ['Name', 'Qty', 'Unit price', 'Per craft', ''].forEach(function (label) {
       labels.appendChild(make('span', null, label));
     });
     table.appendChild(labels);
@@ -515,6 +514,15 @@
       incomplete: 'Needs prices',
     };
     return labels[action] || 'Needs prices';
+  }
+
+  function verdictText(result) {
+    if (result.bestAction !== 'incomplete') {
+      return verdictLabel(result.bestAction);
+    }
+    if (result.quantity <= 0) return 'Add quantity';
+    if (result.sellPrice <= 0) return 'Add sell price';
+    return verdictLabel('incomplete');
   }
 
   function batchText(result) {
@@ -564,7 +572,7 @@
       make(
         'span',
         'verdict verdict-' + result.bestAction,
-        verdictLabel(result.bestAction)
+        verdictText(result)
       )
     );
 
@@ -620,6 +628,19 @@
     wrap.appendChild(stats);
 
     wrap.appendChild(make('p', 'batch-line', batchText(result)));
+    if (result.leftoverUnits > 0) {
+      wrap.appendChild(
+        make(
+          'p',
+          'leftover-note',
+          'Craft cost includes ' +
+            result.leftoverUnits +
+            ' leftover unit' +
+            (result.leftoverUnits === 1 ? '' : 's') +
+            '. They are not counted as sold, so profit is conservative.'
+        )
+      );
+    }
     return wrap;
   }
 
@@ -867,6 +888,16 @@
   els.taxInput.addEventListener('input', function () {
     var percent = Math.min(100, Math.max(0, calc.toNumber(els.taxInput.value, 0)));
     state.settings.taxRate = percent / 100;
+    refreshAllCards();
+    refreshSummary();
+    scheduleSave();
+  });
+
+  els.taxInput.addEventListener('focusout', function () {
+    var percent = Math.min(100, Math.max(0, calc.toNumber(els.taxInput.value, 0)));
+    percent = Math.round(percent * 100) / 100;
+    state.settings.taxRate = percent / 100;
+    els.taxInput.value = String(percent);
     refreshAllCards();
     refreshSummary();
     scheduleSave();
